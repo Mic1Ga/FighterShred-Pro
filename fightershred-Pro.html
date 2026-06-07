@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>FighterShred Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;--bg2:#111;--bg3:#1a1a1a;--bg4:#222;
+  --acc:#e63946;--acc2:#ff6b35;--acc3:#ffd60a;
+  --txt:#f0f0f0;--txt2:#aaa;--txt3:#555;
+  --border:#2a2a2a;--green:#2ecc71;--blue:#3498db;--purple:#9b59b6;
+  --radius:12px;
+}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden}
+*{box-sizing:border-box}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);max-width:440px;width:100%;padding:24px;margin:auto}
+.ob-step{display:none}.ob-step.active{display:block}
+.ob-progress{display:flex;gap:4px;margin-bottom:20px}
+.ob-dot{flex:1;height:3px;border-radius:2px;background:var(--border)}
+.ob-dot.done{background:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:8px;border:none;cursor:pointer;font-weight:700;font-size:.86rem;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.btn-secondary{background:var(--bg4);color:var(--txt);border:1px solid var(--border)}
+.btn-gold{background:linear-gradient(135deg,#f4a02a,var(--acc3));color:#000;font-weight:900}
+.btn-green{background:var(--green);color:#000;font-weight:900}
+.btn-sm{padding:7px 13px;font-size:.77rem}
+.btn-block{width:100%}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--txt2)}
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 13px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:6px;font-weight:900;font-size:1rem}
+.logo svg{width:28px;height:28px}
+.pro-badge{font-size:.6rem;font-weight:900;padding:2px 7px;border-radius:20px;background:var(--bg4);color:var(--txt3)}
+.pro-badge.on{background:linear-gradient(135deg,#f4a02a,var(--acc3));color:#000}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:flex;z-index:100;overflow-x:auto;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:52px;background:none;border:none;color:var(--txt3);padding:7px 2px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.52rem;font-weight:700;transition:color .2s;white-space:nowrap}
+nav button.active{color:var(--acc)}
+nav button .ni{font-size:1.15rem}
+main{padding:13px;padding-bottom:82px;max-width:600px;margin:0 auto}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:13px;margin-bottom:9px}
+.card-title{font-size:.68rem;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:9px}
+.screen{display:none}.screen.active{display:block}
+.form-group{margin-bottom:11px}
+.form-group label{display:block;font-size:.74rem;color:var(--txt2);margin-bottom:4px;font-weight:600}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--txt);padding:9px 12px;font-size:.88rem;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--acc)}
+.form-group select option{background:var(--bg3)}
+.filter-chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:.72rem;cursor:pointer;transition:all .2s;font-weight:600;user-select:none}
+.chip.active{background:rgba(230,57,70,.2);border-color:var(--acc);color:var(--acc)}
+.chip.allergy.active{background:rgba(230,57,70,.25);border-color:var(--acc);color:var(--acc)}
+.chip.dislike.active{background:rgba(255,107,53,.2);border-color:var(--acc2);color:var(--acc2)}
+.chip.lifestyle.active{background:rgba(52,152,219,.2);border-color:var(--blue);color:var(--blue)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.stat-box{background:var(--bg3);border-radius:8px;padding:11px;text-align:center}
+.stat-box .val{font-size:1.25rem;font-weight:900}
+.stat-box .lbl{font-size:.62rem;color:var(--txt2);margin-top:2px}
+.progress-bar{background:var(--bg4);border-radius:20px;height:6px;overflow:hidden;margin:4px 0}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .8s}
+.progress-fill.green{background:linear-gradient(90deg,#2ecc71,#27ae60)}
+.hero-ring{display:flex;flex-direction:column;align-items:center;margin:8px 0 12px}
+.ring-wrap{position:relative;width:140px;height:140px;display:flex;align-items:center;justify-content:center}
+.ring-inner{text-align:center;z-index:1}
+.ring-inner .big{font-size:1.8rem;font-weight:900;color:var(--acc)}
+.ring-inner .sub{font-size:.66rem;color:var(--txt2)}
+.streak-bar{display:flex;gap:5px;justify-content:center;margin:8px 0}
+.streak-dot{width:26px;height:26px;border-radius:50%;background:var(--bg4);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:var(--txt3)}
+.streak-dot.done{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:13px}
+.tl-item::before{content:'';position:absolute;left:-18px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+.tl-day{font-size:.65rem;color:var(--acc);font-weight:700;text-transform:uppercase;margin-bottom:2px}
+.tl-title{font-size:.86rem;font-weight:700;margin-bottom:2px}
+.tl-desc{font-size:.76rem;color:var(--txt2);line-height:1.5}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:10px;background:var(--bg3);border-radius:8px;margin-bottom:6px;cursor:pointer}
+.check-item.done{opacity:.5}
+.check-item.done .check-text{text-decoration:line-through;color:var(--txt3)}
+.check-box{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:.75rem}
+.check-item.done .check-box{background:var(--green);border-color:var(--green);color:#000}
+.check-text{font-size:.84rem;font-weight:600}
+.check-sub{font-size:.68rem;color:var(--txt3);margin-top:1px}
+.meal-card{background:var(--bg3);border-radius:8px;padding:11px;margin-bottom:7px;border-left:3px solid var(--acc)}
+.meal-card.gain{border-left-color:var(--green)}
+.meal-type{font-size:.62rem;color:var(--acc2);font-weight:700;text-transform:uppercase;margin-bottom:3px}
+.meal-name{font-size:.86rem;font-weight:700;margin-bottom:5px}
+.meal-sources{font-size:.75rem;color:var(--txt2);margin-bottom:6px;line-height:1.5}
+.meal-sources strong{color:var(--txt)}
+.macro-row{display:flex;gap:5px}
+.macro-pill{flex:1;background:var(--bg4);border-radius:5px;padding:5px;text-align:center}
+.macro-pill .mv{font-size:.8rem;font-weight:900}
+.macro-pill .ml{font-size:.56rem;color:var(--txt3)}
+.pro-hero{background:linear-gradient(135deg,#1a1200,#2a1a00);border:1px solid #f4a02a44;border-radius:var(--radius);padding:18px;text-align:center;margin-bottom:11px}
+.pro-compare{width:100%;border-collapse:collapse;font-size:.78rem}
+.pro-compare th{padding:7px;text-align:center;color:var(--txt2);font-size:.68rem;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.pro-compare td{padding:8px 7px;border-bottom:1px solid var(--border);text-align:center}
+.pro-compare td:first-child{text-align:left;color:var(--txt2)}
+.pro-compare .yes{color:var(--green)}.pro-compare .no{color:var(--txt3)}
+.rec-tab-row{display:flex;gap:7px;margin-bottom:11px}
+.rec-tab{flex:1;padding:8px;background:var(--bg3);border:2px solid var(--border);border-radius:8px;text-align:center;cursor:pointer;font-size:.76rem;font-weight:700;transition:all .2s}
+.rec-tab.active{border-color:var(--green);color:var(--green);background:rgba(46,204,113,.1)}
+.rec-step{display:flex;gap:8px;padding:8px;background:var(--bg3);border-radius:8px;margin-bottom:6px}
+.rec-num{width:22px;height:22px;border-radius:50%;background:var(--green);color:#000;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:900;flex-shrink:0}
+.rc-title{font-size:.84rem;font-weight:700;margin-bottom:1px}
+.rc-desc{font-size:.74rem;color:var(--txt2);line-height:1.4}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:11px;background:var(--bg3);border-radius:8px;margin-bottom:6px}
+.sr-label{font-size:.84rem;font-weight:600}
+.sr-sub{font-size:.68rem;color:var(--txt3);margin-top:1px}
+.toggle-group{display:flex;background:var(--bg4);border-radius:6px;overflow:hidden}
+.toggle-group button{padding:5px 9px;background:none;border:none;color:var(--txt3);font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s}
+.toggle-group button.active{background:var(--acc);color:#fff}
+.ad-banner{background:var(--bg3);border:1px dashed var(--border);border-radius:8px;padding:8px;text-align:center;font-size:.68rem;color:var(--txt3);margin-bottom:9px}
+/* Google AdSense slot */
+.adsense-slot{width:100%;min-height:50px;background:var(--bg3);border:1px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.68rem;color:var(--txt3);margin-bottom:9px;overflow:hidden}
+.sec-title{font-size:1rem;font-weight:900;margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.sec-title .acc{color:var(--acc)}
+.lock-box{background:rgba(10,10,10,.85);border-radius:8px;padding:14px;text-align:center;border:1px solid var(--border);margin:7px 0}
+.lock-box .li{font-size:1.6rem;margin-bottom:5px}
+.lock-box p{font-size:.78rem;color:var(--txt2);margin-bottom:9px}
+.alert{border-radius:8px;padding:10px;font-size:.76rem;line-height:1.5;margin-bottom:9px}
+.alert-warn{background:rgba(230,57,70,.12);border:1px solid var(--acc);color:var(--txt2)}
+.alert-info{background:rgba(52,152,219,.12);border:1px solid var(--blue);color:var(--txt2)}
+.alert-green{background:rgba(46,204,113,.12);border:1px solid var(--green);color:var(--txt2)}
+.water-cups{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:10px 0}
+.water-cup{font-size:1.5rem;cursor:pointer;transition:all .2s;filter:grayscale(1);opacity:.3}
+.water-cup.filled{filter:grayscale(0);opacity:1}
+.log-entry{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg3);border-radius:8px;margin-bottom:5px}
+.le-date{font-size:.72rem;color:var(--txt3)}
+.le-val{font-size:.9rem;font-weight:900}
+.le-diff{font-size:.7rem;padding:2px 7px;border-radius:20px}
+.diff-down{background:rgba(46,204,113,.2);color:var(--green)}
+.diff-up{background:rgba(230,57,70,.2);color:var(--acc)}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:11px}
+.type-btn{background:var(--bg3);border:2px solid var(--border);border-radius:8px;padding:10px 4px;text-align:center;cursor:pointer;transition:all .2s}
+.type-btn.active{border-color:var(--acc);background:rgba(230,57,70,.1)}
+.type-btn .ti{font-size:1.4rem}
+.type-btn .tl{font-size:.62rem;color:var(--txt2);margin-top:2px;font-weight:600}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.mode-btn{background:var(--bg3);border:2px solid var(--border);border-radius:8px;padding:13px 8px;text-align:center;cursor:pointer;transition:all .2s}
+.mode-btn.active.cut{border-color:var(--acc);background:rgba(230,57,70,.1)}
+.mode-btn.active.gain{border-color:var(--green);background:rgba(46,204,113,.1)}
+.mode-btn .mi{font-size:1.8rem}
+.mode-btn .ml{font-size:.75rem;font-weight:800;margin-top:4px}
+.mode-btn .ms{font-size:.65rem;color:var(--txt3);margin-top:2px}
+.teaser{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#1a1200,#1a0a00);border:1px solid #f4a02a55;border-radius:8px;padding:9px 11px;margin-bottom:9px;cursor:pointer}
+.teaser p{font-size:.74rem;color:var(--acc3);font-weight:700}
+.teaser span{font-size:.66rem;color:var(--txt2);margin-top:1px;display:block}
+.chart-wrap{overflow-x:auto;padding:3px 0}
+canvas{border-radius:8px}
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--green);color:#000;padding:9px 18px;border-radius:20px;font-size:.8rem;font-weight:700;z-index:3000;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+/* Plan version selector */
+.plan-version-row{display:flex;gap:6px;margin-bottom:10px}
+.pv-btn{flex:1;padding:8px;background:var(--bg3);border:2px solid var(--border);border-radius:8px;text-align:center;cursor:pointer;font-size:.76rem;font-weight:700;transition:all .2s;color:var(--txt2)}
+.pv-btn.active{border-color:var(--acc);color:var(--acc);background:rgba(230,57,70,.1)}
+.pv-btn.locked{color:var(--txt3);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- ONBOARDING -->
+<div class="modal-overlay" id="obModal">
+<div class="modal">
+  <div class="ob-progress" id="obProg"></div>
+  <!-- Step 1: Disclaimer -->
+  <div class="ob-step active" id="ob1">
+    <div style="text-align:center">
+      <svg viewBox="0 0 80 80" width="64" height="64" style="margin-bottom:10px">
+        <polygon points="40,8 62,20 62,52 40,64 18,52 18,20" fill="#1a0a0a" stroke="#e63946" stroke-width="2"/>
+        <path d="M44,18 L36,44 L42,44 L34,62 L48,38 L42,38 Z" fill="#e63946"/>
+      </svg>
+      <div style="font-size:1.3rem;font-weight:900;margin-bottom:6px">FighterShred <span style="color:var(--acc)">Pro</span></div>
+      <div style="font-size:.7rem;color:var(--txt3);margin-bottom:14px">A VR Media Global LLC Product</div>
+    </div>
+    <!-- Language selector on first screen -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;background:var(--bg3);border-radius:8px;padding:10px">
+      <span style="font-size:.8rem;font-weight:700;color:var(--txt2)">🌍 Language:</span>
+      <select id="obLangSelect" onchange="setLang(this.value)" style="background:var(--bg4);border:1px solid var(--border);border-radius:6px;color:var(--txt);padding:5px 8px;font-size:.82rem;outline:none;flex:1">
+        <option value="EN">🇬🇧 English</option>
+        <option value="DE">🇩🇪 Deutsch</option>
+        <option value="ES">🇪🇸 Español</option>
+        <option value="NL">🇳🇱 Nederlands</option>
+        <option value="RU">🇷🇺 Русский</option>
+        <option value="TH">🇹🇭 ภาษาไทย</option>
+        <option value="FR">🇫🇷 Français</option>
+        <option value="PT">🇧🇷 Português</option>
+        <option value="AR">🇸🇦 العربية</option>
+        <option value="ZH">🇨🇳 中文</option>
+        <option value="JA">🇯🇵 日本語</option>
+        <option value="KO">🇰🇷 한국어</option>
+        <option value="IT">🇮🇹 Italiano</option>
+        <option value="PL">🇵🇱 Polski</option>
+        <option value="TR">🇹🇷 Türkçe</option>
+      </select>
+    </div>
+    <div class="alert alert-warn" style="margin-bottom:12px;font-size:.75rem">This app provides general weight management and nutrition advice. <strong>Always consult a qualified medical or sports professional</strong> before starting any weight-cut, bulking or diet plan. Use entirely at your own risk.</div>
+    <div class="alert alert-info" style="margin-bottom:14px;font-size:.75rem">By continuing you agree to our <span style="color:var(--blue);cursor:pointer" onclick="showLegal('terms')">Terms of Service</span> and <span style="color:var(--blue);cursor:pointer" onclick="showLegal('privacy')">Privacy Policy</span>.</div>
+    <button class="btn btn-primary btn-block" onclick="obNext()">I Understand – Let's Go ⚡</button>
+  </div>
+  <!-- Step 2: Mode -->
+  <div class="ob-step" id="ob2">
+    <div style="font-size:1.1rem;font-weight:900;margin-bottom:5px">What's your goal?</div>
+    <div style="font-size:.8rem;color:var(--txt2);margin-bottom:14px">This shapes your entire plan.</div>
+    <div class="mode-grid">
+      <div class="mode-btn cut active" id="mode-cut" onclick="setMode('cut',this)"><div class="mi">⚖️</div><div class="ml" style="color:var(--acc)">Lose Weight</div><div class="ms">Cut / weight class</div></div>
+      <div class="mode-btn gain" id="mode-gain" onclick="setMode('gain',this)"><div class="mi">💪</div><div class="ml" style="color:var(--green)">Gain Weight</div><div class="ms">Bulk / muscle gain</div></div>
+    </div>
+    <div class="form-group"><label>Your Name</label><input type="text" id="obName" placeholder="e.g. Alex"/></div>
+    <div class="form-group"><label>Sport / Activity</label>
+      <select id="obSport">
+        <option value="">Select...</option>
+        <optgroup label="Combat Sports"><option>MMA</option><option>Boxing</option><option>Muay Thai</option><option>Wrestling</option><option>Judo</option><option>BJJ</option><option>Kickboxing</option><option>Karate</option></optgroup>
+        <optgroup label="Fitness Sports"><option>Powerlifting</option><option>Weightlifting</option><option>Rowing</option><option>Gymnastics</option><option>CrossFit</option><option>Cycling</option><option>Running</option><option>Swimming</option></optgroup>
+        <optgroup label="General"><option>General Fitness</option><option>Personal Weight Goal</option><option>No sport – lifestyle change</option></optgroup>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-secondary btn-sm" style="flex:1" onclick="obBack()">← Back</button>
+      <button class="btn btn-primary" style="flex:2" onclick="obNext()">Continue →</button>
+    </div>
+  </div>
+  <!-- Step 3: Body stats -->
+  <div class="ob-step" id="ob3">
+    <div style="font-size:1.1rem;font-weight:900;margin-bottom:5px">Body Stats</div>
+    <div style="font-size:.8rem;color:var(--txt2);margin-bottom:14px">For accurate calorie & macro calculations.</div>
+    <div class="form-group"><label>Age</label><input type="number" id="obAge" placeholder="e.g. 25"/></div>
+    <div class="form-group"><label>Gender</label><select id="obGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Prefer not to say</option></select></div>
+    <div class="form-group"><label id="obHLbl">Height (cm)</label><input type="number" id="obHeight" placeholder="e.g. 178"/></div>
+    <div class="form-group"><label>Any health conditions?</label><select id="obHealth"><option value="none">None</option><option value="diabetes">Diabetes</option><option value="heart">Heart condition</option><option value="kidney">Kidney issues</option><option value="other">Other – consult doctor</option></select></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-secondary btn-sm" style="flex:1" onclick="obBack()">← Back</button>
+      <button class="btn btn-primary" style="flex:2" onclick="obNext()">Continue →</button>
+    </div>
+  </div>
+  <!-- Step 4: Weight goal -->
+  <div class="ob-step" id="ob4">
+    <div style="font-size:1.1rem;font-weight:900;margin-bottom:5px" id="ob4Title">Your Weight Goal</div>
+    <div style="font-size:.8rem;color:var(--txt2);margin-bottom:14px" id="ob4Sub">Set your starting point and target.</div>
+    <div class="form-group"><label id="obCwLbl">Current Weight (kg)</label><input type="number" id="obCw" placeholder="e.g. 75" step="0.1"/></div>
+    <div class="form-group"><label id="obTwLbl">Target Weight (kg)</label><input type="number" id="obTw" placeholder="e.g. 80" step="0.1"/></div>
+    <div class="form-group" id="obCompF"><label id="obDateLbl">Competition / Goal Date</label><input type="date" id="obDate"/></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-secondary btn-sm" style="flex:1" onclick="obBack()">← Back</button>
+      <button class="btn btn-primary" style="flex:2" onclick="obNext()">Continue →</button>
+    </div>
+  </div>
+  <!-- Step 5: Training -->
+  <div class="ob-step" id="ob5">
+    <div style="font-size:1.1rem;font-weight:900;margin-bottom:5px">Training Profile</div>
+    <div style="font-size:.8rem;color:var(--txt2);margin-bottom:14px">Adjusts your calorie and recovery needs.</div>
+    <div class="form-group"><label>Sessions per week</label>
+      <select id="obSess"><option value="0">0 – No training / sedentary</option><option value="1">1–2 (Light)</option><option value="3" selected>3–4 (Moderate)</option><option value="5">5–6 (High)</option><option value="7">2x daily (Elite)</option></select>
+    </div>
+    <div class="form-group"><label>Training types</label>
+      <div class="filter-chips" style="margin-top:5px" id="trainChips">
+        <div class="chip" onclick="this.classList.toggle('active')">💪 Strength</div>
+        <div class="chip" onclick="this.classList.toggle('active')">🏃 Cardio</div>
+        <div class="chip" onclick="this.classList.toggle('active')">🥊 Sparring</div>
+        <div class="chip" onclick="this.classList.toggle('active')">🎯 Technique</div>
+        <div class="chip" onclick="this.classList.toggle('active')">🧘 Mobility</div>
+        <div class="chip" onclick="this.classList.toggle('active')">⚡ HIIT</div>
+      </div>
+    </div>
+    <div class="form-group"><label>Rest day type</label><select id="obRest"><option value="full">Full Rest</option><option value="active" selected>Active Recovery</option><option value="light">Light Technique</option></select></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-secondary btn-sm" style="flex:1" onclick="obBack()">← Back</button>
+      <button class="btn btn-green" style="flex:2" onclick="obFinish()">🚀 Build My Plan</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- LEGAL MODAL -->
+<div class="modal-overlay hidden" id="legalModal">
+<div class="modal" style="max-height:80vh;overflow-y:auto">
+  <h2 id="legalTitle" style="margin-bottom:12px;color:var(--acc)">Terms</h2>
+  <div id="legalBody" style="font-size:.78rem;color:var(--txt2);line-height:1.7"></div>
+  <button class="btn btn-secondary btn-block" style="margin-top:14px" onclick="document.getElementById('legalModal').classList.add('hidden')">Close</button>
+</div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 80 80">
+      <polygon points="40,6 64,19 64,53 40,66 16,53 16,19" fill="#1a0a0a" stroke="#e63946" stroke-width="2.5"/>
+      <path d="M44,16 L36,42 L43,42 L33,64 L48,36 L41,36 Z" fill="#e63946"/>
+    </svg>
+    <span>Fighter<span style="color:var(--acc)">Shred</span></span>
+    <span class="pro-badge" id="proBadge">FREE</span>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <span id="unitDisp" style="font-size:.7rem;color:var(--txt3);font-weight:700">KG</span>
+    <button class="btn btn-sm btn-gold" onclick="showScreen('pro')">⭐ Pro</button>
+  </div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="sec-title">📊 <span id="homeTitle">Status</span></div>
+  <div id="homeNoGoal" class="alert alert-info">👋 Complete your profile in <strong>Goal</strong> to get started.</div>
+  <div id="homeMain" class="hidden">
+    <div class="card" style="text-align:center;padding:10px">
+      <div class="card-title">🔥 Weekly Streak</div>
+      <div class="streak-bar" id="streakBar"></div>
+      <div style="font-size:.73rem;color:var(--txt2);margin-top:5px">🔥 <span id="streakCount">0</span> day streak</div>
+    </div>
+    <div class="hero-ring">
+      <div class="ring-wrap">
+        <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="60" fill="none" stroke="#222" stroke-width="10"/>
+          <circle cx="70" cy="70" r="60" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" id="ringCircle" stroke-dasharray="377" stroke-dashoffset="377" transform="rotate(-90 70 70)"/>
+          <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#e63946"/><stop offset="100%" style="stop-color:#ff6b35"/></linearGradient></defs>
+        </svg>
+        <div class="ring-inner"><div class="big" id="ringPct">0%</div><div class="sub" id="ringSub">Progress</div></div>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="val" id="hCw">--</div><div class="lbl">Current</div></div>
+      <div class="stat-box"><div class="val" id="hTw">--</div><div class="lbl">Target</div></div>
+      <div class="stat-box"><div class="val" style="color:var(--acc)" id="hDc">--</div><div class="lbl" id="hDcLbl">Daily Cut</div></div>
+      <div class="stat-box"><div class="val" id="hDays">--</div><div class="lbl">Days Left</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="progressLbl">Weight Progress</div>
+      <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--txt2);margin-bottom:3px"><span id="hPs">--</span><span id="hPe">--</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="hPf" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔥 Daily Calorie Target</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div><div style="font-size:1.5rem;font-weight:900;color:var(--acc2)" id="tdeeVal">--</div><div style="font-size:.68rem;color:var(--txt3)">kcal/day</div></div>
+        <div style="font-size:.72rem;color:var(--txt2);text-align:right;line-height:1.6" id="tdeeBreak"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">💧 Water Intake Today</div>
+      <div class="water-cups" id="waterCups"></div>
+      <div style="text-align:center;font-size:.76rem;color:var(--txt2)"><span id="wCount">0</span>/<span id="wTarget">8</span> glasses · <span id="wLiters">0.0</span>L</div>
+      <div class="progress-bar" style="margin-top:6px"><div class="progress-fill" id="wFill" style="width:0%"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚖️ Log Today's Weight</div>
+      <div style="display:flex;gap:7px">
+        <input type="number" id="quickLog" placeholder="e.g. 84.2" step="0.1" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--txt);padding:8px 11px;font-size:.88rem;outline:none"/>
+        <button class="btn btn-primary btn-sm" onclick="logQuick()">Log</button>
+      </div>
+    </div>
+  </div>
+  <!-- AdSense slot 1 -->
+  <div class="adsense-slot" id="adSlot1">
+    <!-- PASTE YOUR GOOGLE ADSENSE CODE HERE -->
+    <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+    <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXX" data-ad-slot="XXXXXXXX" data-ad-format="auto"></ins> -->
+    📢 Ad space · <span style="color:var(--acc3);cursor:pointer" onclick="showScreen('pro')">Remove with Pro</span>
+  </div>
+</div>
+
+<!-- GOAL -->
+<div class="screen" id="screen-goal">
+  <div class="sec-title">🎯 <span>Goal <span class="acc">Setup</span></span></div>
+  <div class="card">
+    <div class="card-title">Goal Mode</div>
+    <div class="mode-grid">
+      <div class="mode-btn cut active" id="gmode-cut" onclick="setGoalMode('cut')"><div class="mi">⚖️</div><div class="ml" style="color:var(--acc)">Lose Weight</div><div class="ms">Cut / weigh-in</div></div>
+      <div class="mode-btn gain" id="gmode-gain" onclick="setGoalMode('gain')"><div class="mi">💪</div><div class="ml" style="color:var(--green)">Gain Weight</div><div class="ms">Bulk / muscle</div></div>
+    </div>
+    <div class="card-title">Profile Type</div>
+    <div class="type-grid">
+      <div class="type-btn active" id="gt-combat" onclick="setGoalType('combat')"><div class="ti">🥊</div><div class="tl">Combat</div></div>
+      <div class="type-btn" id="gt-fitness" onclick="setGoalType('fitness')"><div class="ti">🏋️</div><div class="tl">Fitness</div></div>
+      <div class="type-btn" id="gt-general" onclick="setGoalType('general')"><div class="ti">🎯</div><div class="tl">Personal</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Body Stats</div>
+    <div class="form-group"><label id="gCwLbl">Current Weight (kg)</label><input type="number" id="gCw" placeholder="e.g. 85" step="0.1"/></div>
+    <div class="form-group"><label id="gTwLbl">Target Weight (kg)</label><input type="number" id="gTw" placeholder="e.g. 80" step="0.1"/></div>
+    <div class="form-group"><label>Height (cm)</label><input type="number" id="gH" placeholder="e.g. 178"/></div>
+    <div class="form-group"><label>Age</label><input type="number" id="gAge" placeholder="e.g. 25"/></div>
+    <div class="form-group"><label>Gender</label><select id="gGen"><option value="male">Male</option><option value="female">Female</option></select></div>
+    <div class="form-group" id="gCompF"><label id="gDateLbl">Competition / Goal Date</label><input type="date" id="gDate"/></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Training Load</div>
+    <div class="form-group"><label>Sessions per week</label>
+      <select id="gSess"><option value="0">0 – No training / sedentary</option><option value="1">1–2 (Light)</option><option value="3" selected>3–4 (Moderate)</option><option value="5">5–6 (High)</option><option value="7">2x daily (Elite)</option></select>
+    </div>
+    <div class="form-group"><label>Rest day type</label><select id="gRest"><option value="full">Full Rest</option><option value="active" selected>Active Recovery</option><option value="light">Light Technique</option></select></div>
+  </div>
+  <button class="btn btn-primary btn-block" onclick="calcGoal()">Calculate My Plan</button>
+  <div class="hidden" id="goalResult" style="margin-top:11px">
+    <div style="background:linear-gradient(135deg,rgba(230,57,70,.15),rgba(255,107,53,.1));border:1px solid var(--acc);border-radius:var(--radius);padding:14px;text-align:center">
+      <div style="font-size:.76rem;color:var(--txt2)" id="grLbl">Daily Target</div>
+      <div style="font-size:1.9rem;font-weight:900;color:var(--acc)" id="grVal">--</div>
+      <div style="font-size:.76rem;color:var(--txt2)" id="grDesc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DIET -->
+<div class="screen" id="screen-diet">
+  <div class="sec-title">🥗 <span>Diet <span class="acc">Plan</span></span></div>
+  <div class="teaser" id="dietTeaser" onclick="showScreen('pro')">
+    <div><p>🔒 Pro: Unlimited meal customization</p><span>Full food swaps, barcode scanner, export</span></div>
+    <button class="btn btn-sm btn-gold">Unlock</button>
+  </div>
+  <!-- Plan version selector -->
+  <div class="card">
+    <div class="card-title">Plan Version</div>
+    <div class="plan-version-row">
+      <div class="pv-btn active" id="pv1" onclick="setPlanVersion(1)">Plan A</div>
+      <div class="pv-btn" id="pv2" onclick="setPlanVersion(2)">Plan B</div>
+      <div class="pv-btn locked" id="pv3" onclick="setPlanVersion(3)">Plan C 🔒</div>
+      <div class="pv-btn locked" id="pv4" onclick="setPlanVersion(4)">Custom 🔒</div>
+    </div>
+    <div style="font-size:.72rem;color:var(--txt3)">Free: 2 preset plans · Pro: unlimited + custom</div>
+  </div>
+  <!-- Allergies -->
+  <div class="card">
+    <div class="card-title" style="color:var(--acc)">⚠️ I am allergic to...</div>
+    <div class="filter-chips" id="allergyChips">
+      <div class="chip allergy" onclick="togglePref(this,'allergy','dairy')">🥛 Dairy</div>
+      <div class="chip allergy" onclick="togglePref(this,'allergy','gluten')">🌾 Gluten</div>
+      <div class="chip allergy" onclick="togglePref(this,'allergy','nuts')">🥜 Nuts</div>
+      <div class="chip allergy" onclick="togglePref(this,'allergy','eggs')">🥚 Eggs</div>
+      <div class="chip allergy" onclick="togglePref(this,'allergy','seafood')">🐟 Seafood</div>
+      <div class="chip allergy" onclick="togglePref(this,'allergy','soy')">🫘 Soy</div>
+      <div class="chip allergy" onclick="togglePref(this,'allergy','shellfish')">🦐 Shellfish</div>
+      <div class="chip allergy" onclick="togglePref(this,'allergy','sesame')">🌰 Sesame</div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:7px">
+      <input type="text" id="allergyIn" placeholder="Other allergen..." style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--txt);padding:7px 11px;font-size:.8rem;outline:none"/>
+      <button class="btn btn-sm" style="background:var(--acc);color:#fff" onclick="addCustomPref('allergy')">Add</button>
+    </div>
+    <div class="filter-chips" id="customAllergyChips" style="margin-top:6px"></div>
+  </div>
+  <!-- Dislikes -->
+  <div class="card">
+    <div class="card-title" style="color:var(--acc2)">😤 I don't like eating...</div>
+    <div class="filter-chips">
+      <div class="chip dislike" onclick="togglePref(this,'dislike','chicken')">🍗 Chicken</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','fish')">🐟 Fish</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','broccoli')">🥦 Broccoli</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','banana')">🍌 Banana</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','rice')">🍚 Rice</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','eggs')">🥚 Eggs</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','oats')">🌾 Oats</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','tofu')">🧊 Tofu</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','sweetpotato')">🍠 Sweet Potato</div>
+      <div class="chip dislike" onclick="togglePref(this,'dislike','tuna')">🐟 Tuna</div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:7px">
+      <input type="text" id="dislikeIn" placeholder="Food you dislike..." style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--txt);padding:7px 11px;font-size:.8rem;outline:none"/>
+      <button class="btn btn-sm" style="background:var(--acc2);color:#fff" onclick="addCustomPref('dislike')">Add</button>
+    </div>
+    <div class="filter-chips" id="customDislikeChips" style="margin-top:6px"></div>
+  </div>
+  <!-- Lifestyle -->
+  <div class="card">
+    <div class="card-title" style="color:var(--blue)">🙏 Lifestyle / Religion</div>
+    <div class="filter-chips">
+      <div class="chip lifestyle" onclick="togglePref(this,'lifestyle','pork')">🐷 No Pork</div>
+      <div class="chip lifestyle" onclick="togglePref(this,'lifestyle','beef')">🐄 No Beef</div>
+      <div class="chip lifestyle" onclick="togglePref(this,'lifestyle','meat')">🥩 Vegetarian</div>
+      <div class="chip lifestyle" onclick="togglePref(this,'lifestyle','vegan')">🌱 Vegan</div>
+      <div class="chip lifestyle" onclick="togglePref(this,'lifestyle','halal')">☪️ Halal</div>
+      <div class="chip lifestyle" onclick="togglePref(this,'lifestyle','kosher')">✡️ Kosher</div>
+      <div class="chip lifestyle" onclick="togglePref(this,'lifestyle','rawfood')">🥬 No Raw Food</div>
+      <div class="chip lifestyle" onclick="togglePref(this,'lifestyle','alcohol')">🚫 No Alcohol</div>
+    </div>
+  </div>
+  <!-- Exclusion summary -->
+  <div class="card hidden" id="exclCard">
+    <div class="card-title">🚫 Active Exclusions</div>
+    <div id="exclList" style="font-size:.76rem;line-height:1.9;color:var(--txt2)"></div>
+  </div>
+  <!-- Meal plan -->
+  <div class="card">
+    <div class="card-title">Today's Meal Plan <span id="modeTag" style="font-size:.65rem;padding:2px 8px;border-radius:20px;background:rgba(230,57,70,.2);color:var(--acc);margin-left:6px">CUT</span></div>
+    <div id="mealContainer"></div>
+    <button class="btn btn-secondary btn-sm" style="margin-top:7px" onclick="renderMeals()">🔄 Regenerate</button>
+  </div>
+  <!-- Barcode scanner -->
+  <div class="card">
+    <div class="card-title">📷 Barcode Scanner</div>
+    <div id="scanFree"><div class="lock-box"><div class="li">🔒</div><p>Scan any food product to see calories, protein, carbs and fat instantly.</p><button class="btn btn-sm btn-gold" onclick="showScreen('pro')">Unlock with Pro</button></div></div>
+    <div id="scanPro" class="hidden">
+      <div style="background:var(--bg3);border-radius:10px;overflow:hidden;margin-bottom:8px;border:1px solid var(--border)"><video id="scanVid" autoplay playsinline style="width:100%;max-height:200px;object-fit:cover;display:block"></video></div>
+      <div id="scanResult"><div style="color:var(--txt3);font-size:.8rem;text-align:center;padding:10px">Point camera at a barcode</div></div>
+      <div style="display:flex;gap:7px;margin-top:7px">
+        <button class="btn btn-primary btn-sm" onclick="startScan()">📷 Scan</button>
+        <button class="btn btn-secondary btn-sm" onclick="stopScan()">Stop</button>
+      </div>
+    </div>
+  </div>
+  <!-- AdSense slot 2 -->
+  <div class="adsense-slot" id="adSlot2">
+    <!-- PASTE YOUR GOOGLE ADSENSE CODE HERE -->
+    📢 Ad space · <span style="color:var(--acc3);cursor:pointer" onclick="showScreen('pro')">Remove with Pro</span>
+  </div>
+</div>
+
+<!-- WATER CUT -->
+<div class="screen" id="screen-water">
+  <div class="sec-title">💧 <span>Water Cut <span class="acc">Strategy</span></span></div>
+  <div class="teaser" onclick="showScreen('pro')"><div><p>🔒 Pro: Sport-specific advanced protocols</p><span>IV-free rehydration stacking & elite methods</span></div><button class="btn btn-sm btn-gold">Unlock</button></div>
+  <div class="alert alert-warn">⚠️ Never cut more than 5% body weight via dehydration. Medical supervision recommended.</div>
+  <div class="card">
+    <div class="card-title">Timeline Protocol</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-day">3 Days Out</div><div class="tl-title">Water Loading</div><div class="tl-desc">Increase to 6–8L/day. Cut carbs and sodium. Lean protein + vegetables only.</div></div>
+      <div class="tl-item"><div class="tl-day">2 Days Out</div><div class="tl-title">Reduce & Deplete</div><div class="tl-desc">Drop to 3–4L. Eliminate all sodium. Begin light sweat sessions.</div></div>
+      <div class="tl-item"><div class="tl-day">1 Day Out</div><div class="tl-title">Minimal Intake + Sweat</div><div class="tl-desc">Max 500ml sips. Hot salt bath: 20 min, 2 cups salt. Sauna: 10 min on, rest, repeat.</div></div>
+      <div class="tl-item"><div class="tl-day">Weigh-In Day</div><div class="tl-title">Final Cut</div><div class="tl-desc">No food or liquids until after weigh-in. Conserve energy. Layers during warm-up if needed.</div></div>
+    </div>
+  </div>
+  <div class="lock-box" id="waterLock"><div class="li">🔒</div><p>Advanced methods — sport-specific protocols, elite rehydration stacking — available in Pro.</p><button class="btn btn-sm btn-gold" onclick="showScreen('pro')">Unlock Pro – $3.45/mo</button></div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="screen" id="screen-check">
+  <div class="sec-title">✅ <span>Daily <span class="acc">Checklist</span></span></div>
+  <div class="card" style="text-align:center;padding:10px">
+    <div style="font-size:.7rem;color:var(--txt2);margin-bottom:3px" id="checkDate">--</div>
+    <div style="font-size:1.05rem;font-weight:900"><span id="checkDone">0</span>/<span id="checkAll">0</span> <span style="color:var(--txt3);font-size:.78rem">completed</span></div>
+    <div class="progress-bar" style="margin-top:6px"><div class="progress-fill" id="checkFill" style="width:0%"></div></div>
+  </div>
+  <div id="checklistContainer"></div>
+  <button class="btn btn-outline btn-sm btn-block" style="margin-top:5px;color:var(--txt3)" onclick="resetChecklist()">Reset Today</button>
+</div>
+
+<!-- WEIGHT LOG -->
+<div class="screen" id="screen-log">
+  <div class="sec-title">⚖️ <span>Weight <span class="acc">Log</span></span></div>
+  <div class="card">
+    <div class="card-title">Add Entry</div>
+    <div style="display:flex;gap:7px">
+      <input type="number" id="logWt" placeholder="Weight..." step="0.1" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--txt);padding:8px 11px;font-size:.88rem;outline:none"/>
+      <input type="date" id="logDt" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--txt);padding:8px 11px;font-size:.88rem;outline:none"/>
+      <button class="btn btn-primary btn-sm" onclick="addLog()">Add</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Progress Chart</div>
+    <div class="chart-wrap"><canvas id="wtChart" height="150" style="width:100%"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">History</div>
+    <div id="logEntries"><div style="color:var(--txt3);font-size:.8rem;text-align:center;padding:10px">No entries yet.</div></div>
+  </div>
+  <!-- Pro export -->
+  <div id="exportFree"><div class="lock-box"><div class="li">🔒</div><p>Export your full plan and weight log to PDF or Excel (Pro feature).</p><button class="btn btn-sm btn-gold" onclick="showScreen('pro')">Unlock Export</button></div></div>
+  <div id="exportPro" class="hidden">
+    <button class="btn btn-green btn-block" onclick="exportPlan()">📤 Export Plan (PDF/Excel)</button>
+  </div>
+</div>
+
+<!-- RECOVERY -->
+<div class="screen" id="screen-recovery">
+  <div class="sec-title">💚 <span>Recovery <span class="acc">Plan</span></span></div>
+  <div class="rec-tab-row">
+    <div class="rec-tab active" id="tabSD" onclick="setRecTab('same')">⚡ Same-Day</div>
+    <div class="rec-tab" id="tabND" onclick="setRecTab('next')">🌙 Next-Day</div>
+  </div>
+  <div id="recSD">
+    <div class="card"><div class="card-title">Immediate Rehydration (0–2 hrs)</div>
+      <div class="rec-step"><div class="rec-num">1</div><div><div class="rc-title">Isotonic Drink</div><div class="rc-desc">500ml sports drink — electrolytes without overloading your gut.</div></div></div>
+      <div class="rec-step"><div class="rec-num">2</div><div><div class="rc-title">Coconut Water</div><div class="rc-desc">250–500ml for natural potassium and sodium.</div></div></div>
+      <div class="rec-step"><div class="rec-num">3</div><div><div class="rc-title">Simple Carbs</div><div class="rc-desc">White rice, banana, or honey — fast glycogen restoration.</div></div></div>
+      <div class="rec-step"><div class="rec-num">4</div><div><div class="rc-title">Small Protein Dose</div><div class="rc-desc">20–30g lean protein. Don't overeat — competition is close.</div></div></div>
+    </div>
+  </div>
+  <div id="recND" class="hidden">
+    <div class="card"><div class="card-title">Full Recovery (Next Day)</div>
+      <div class="rec-step"><div class="rec-num">1</div><div><div class="rc-title">Full Rehydration</div><div class="rc-desc">2–3L water with electrolytes throughout the day.</div></div></div>
+      <div class="rec-step"><div class="rec-num">2</div><div><div class="rc-title">Carb + Protein Meals</div><div class="rc-desc">Chicken + rice, oatmeal + eggs every 3 hours.</div></div></div>
+      <div class="rec-step"><div class="rec-num">3</div><div><div class="rc-title">Avoid High Fat (first 6hrs)</div><div class="rc-desc">Keep meals lean until fully rehydrated.</div></div></div>
+      <div class="rec-step"><div class="rec-num">4</div><div><div class="rc-title">Sleep & Rest</div><div class="rc-desc">8+ hours. Growth hormone and tissue repair peak during sleep.</div></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">💊 Supplements</div>
+    <div class="rec-step"><div class="rec-num" style="background:var(--blue)">⚡</div><div><div class="rc-title">Electrolyte Tabs</div><div class="rc-desc">Na, K, Mg — take immediately post weigh-in.</div></div></div>
+    <div class="rec-step"><div class="rec-num" style="background:var(--blue)">💊</div><div><div class="rc-title">Magnesium (before bed)</div><div class="rc-desc">200–400mg for muscle relaxation and sleep quality.</div></div></div>
+    <div class="rec-step"><div class="rec-num" style="background:var(--txt3)">⚠️</div><div><div class="rc-title">Creatine — unload before weigh-in</div><div class="rc-desc">Stop 7–10 days before to reduce water retention. Resume after.</div></div></div>
+  </div>
+</div>
+
+<!-- PRO -->
+<div class="screen" id="screen-pro">
+  <div class="pro-hero">
+    <svg viewBox="0 0 60 60" width="50" height="50" style="margin-bottom:8px">
+      <polygon points="30,4 48,14 48,46 30,56 12,46 12,14" fill="#1a0a0a" stroke="#e63946" stroke-width="2"/>
+      <path d="M33,12 L27,32 L32,32 L25,48 L36,28 L31,28 Z" fill="#e63946"/>
+    </svg>
+    <div style="font-size:1.4rem;font-weight:900">FighterShred <span style="color:var(--acc3)">PRO</span></div>
+    <div style="font-size:.78rem;color:var(--txt2);margin:5px 0">The complete weight management platform</div>
+    <div style="font-size:1.9rem;font-weight:900;color:var(--acc3);margin:8px 0">$3.45<span style="font-size:.85rem;color:var(--txt2)">/month</span></div>
+    <div style="font-size:.7rem;color:var(--green);margin-bottom:11px">✅ 7-day free trial · Cancel anytime · Less than a coffee ☕</div>
+    <!-- STRIPE PAYMENT LINK — replace href with your actual Stripe Payment Link -->
+    <a href="https://buy.stripe.com/YOUR_STRIPE_PAYMENT_LINK" target="_blank" class="btn btn-gold btn-block" style="font-size:.95rem;padding:13px;text-decoration:none" onclick="activatePro(event)">Start Free 7-Day Trial</a>
+    <div style="font-size:.66rem;color:var(--txt3);margin-top:7px">Stripe-secured · No hidden fees · VR Media Global LLC</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Full Feature Comparison</div>
+    <table class="pro-compare">
+      <thead><tr><th style="text-align:left">Feature</th><th>Free</th><th style="color:var(--acc3)">Pro</th></tr></thead>
+      <tbody>
+        <tr><td>Goal calculator (cut & gain)</td><td class="yes">✅</td><td class="yes">✅</td></tr>
+        <tr><td>2 preset meal plans</td><td class="yes">✅</td><td class="yes">✅</td></tr>
+        <tr><td>Allergen & food filtering</td><td class="yes">✅</td><td class="yes">✅</td></tr>
+        <tr><td>Water cut timeline</td><td class="yes">✅</td><td class="yes">✅</td></tr>
+        <tr><td>Daily checklist + streak</td><td class="yes">✅</td><td class="yes">✅</td></tr>
+        <tr><td>Weight log & chart</td><td class="yes">✅</td><td class="yes">✅</td></tr>
+        <tr><td>Unlimited meal plans + custom</td><td class="no">🔒</td><td class="yes">✅</td></tr>
+        <tr><td>Full food source details</td><td class="no">🔒</td><td class="yes">✅</td></tr>
+        <tr><td>Barcode food scanner</td><td class="no">🔒</td><td class="yes">✅</td></tr>
+        <tr><td>Advanced water cut methods</td><td class="no">🔒</td><td class="yes">✅</td></tr>
+        <tr><td>Export plan (PDF/Excel)</td><td class="no">🔒</td><td class="yes">✅</td></tr>
+        <tr><td>Coach share link</td><td class="no">🔒</td><td class="yes">✅</td></tr>
+        <tr><td>Ads</td><td style="color:var(--txt2)">Banner</td><td style="color:var(--green);font-size:.72rem">Footer only</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="alert alert-green" style="text-align:center;font-size:.78rem">🔥 Lock in $3.45/mo — price increases as we grow.</div>
+  <div style="text-align:center;font-size:.68rem;color:var(--txt3);margin-top:8px">FighterShred Pro · A VR Media Global LLC Product</div>
+</div>
+
+<!-- SETTINGS -->
+<div class="screen" id="screen-settings">
+  <div class="sec-title">⚙️ <span>Settings</span></div>
+  <div class="card">
+    <div class="setting-row"><div><div class="sr-label">Units</div></div>
+      <div class="toggle-group"><button id="uKg" class="active" onclick="setUnit('kg')">KG</button><button id="uLb" onclick="setUnit('lb')">LB</button></div>
+    </div>
+    <div class="setting-row"><div><div class="sr-label">Theme</div></div>
+      <div class="toggle-group"><button id="thDk" class="active" onclick="setTheme('dark')">Dark</button><button id="thLt" onclick="setTheme('light')">Light</button></div>
+    </div>
+    <div class="setting-row"><div><div class="sr-label">Language</div><div class="sr-sub">Select your language</div></div>
+      <select id="langSelect" onchange="setLang(this.value)" style="background:var(--bg4);border:1px solid var(--border);border-radius:6px;color:var(--txt);padding:5px 8px;font-size:.76rem;outline:none">
+        <option value="EN">🇬🇧 English</option>
+        <option value="DE">🇩🇪 Deutsch</option>
+        <option value="ES">🇪🇸 Español</option>
+        <option value="NL">🇳🇱 Nederlands</option>
+        <option value="RU">🇷🇺 Русский</option>
+        <option value="TH">🇹🇭 ภาษาไทย</option>
+        <option value="FR">🇫🇷 Français</option>
+        <option value="PT">🇧🇷 Português</option>
+        <option value="AR">🇸🇦 العربية</option>
+        <option value="ZH">🇨🇳 中文</option>
+        <option value="JA">🇯🇵 日本語</option>
+        <option value="KO">🇰🇷 한국어</option>
+        <option value="IT">🇮🇹 Italiano</option>
+        <option value="PL">🇵🇱 Polski</option>
+        <option value="TR">🇹🇷 Türkçe</option>
+      </select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="setting-row"><div><div class="sr-label">Account</div><div class="sr-sub" id="acctSub">Free plan</div></div>
+      <button class="btn btn-gold btn-sm" id="acctBtn" onclick="showScreen('pro')">Upgrade</button>
+    </div>
+    <div class="setting-row"><div><div class="sr-label">Profile</div><div class="sr-sub" id="profileSub">Not set</div></div>
+      <button class="btn btn-secondary btn-sm" onclick="showScreen('goal')">Edit</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Legal · VR Media Global LLC</div>
+    <div class="setting-row" style="cursor:pointer" onclick="showLegal('terms')"><div class="sr-label">Terms of Service</div><span style="color:var(--txt3)">→</span></div>
+    <div class="setting-row" style="cursor:pointer" onclick="showLegal('privacy')"><div class="sr-label">Privacy Policy</div><span style="color:var(--txt3)">→</span></div>
+    <div class="setting-row" style="cursor:pointer" onclick="showLegal('disclaimer')"><div class="sr-label">Medical Disclaimer</div><span style="color:var(--txt3)">→</span></div>
+  </div>
+  <div class="card">
+    <button class="btn btn-outline btn-block btn-sm" style="color:var(--acc);border-color:var(--acc)" onclick="resetAll()">🗑️ Delete All My Data</button>
+  </div>
+  <div style="text-align:center;font-size:.66rem;color:var(--txt3);margin-top:10px;line-height:1.8">FighterShred Pro v2.0.0<br>A VR Media Global LLC Product<br>Not a medical product.</div>
+</div>
+
+</main>
+
+<!-- NAV -->
+<nav>
+  <button class="active" onclick="showScreen('home')" id="nav-home"><span class="ni">🏠</span>Home</button>
+  <button onclick="showScreen('goal')" id="nav-goal"><span class="ni">🎯</span>Goal</button>
+  <button onclick="showScreen('diet')" id="nav-diet"><span class="ni">🥗</span>Diet</button>
+  <button onclick="showScreen('water')" id="nav-water"><span class="ni">💧</span>Cut</button>
+  <button onclick="showScreen('check')" id="nav-check"><span class="ni">✅</span>Daily</button>
+  <button onclick="showScreen('log')" id="nav-log"><span class="ni">⚖️</span>Log</button>
+  <button onclick="showScreen('recovery')" id="nav-recovery"><span class="ni">💚</span>Recovery</button>
+  <button onclick="showScreen('settings')" id="nav-settings"><span class="ni">⚙️</span>More</button>
+</nav>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+const S={
+  isPro:false,unit:'kg',lang:'EN',theme:'dark',
+  mode:'cut',userType:'combat',name:'',sport:'',
+  age:25,gender:'male',height:175,health:'none',
+  cw:null,tw:null,days:null,dc:null,
+  sessions:'3',restType:'active',
+  streak:[false,false,false,false,false,false,false],
+  checks:{},waterCups:0,waterTarget:8,
+  weightLog:[],planVersion:1,
+  prefs:{allergy:[],dislike:[],lifestyle:[],customAllergy:[],customDislike:[]},
+  obStep:1,obMode:'cut'
+};
+const OB_STEPS=5;
+
+// ── ONBOARDING ─────────────────────────────────────────
+function renderObProg(){
+  document.getElementById('obProg').innerHTML=
+    Array.from({length:OB_STEPS},(_,i)=>`<div class="ob-dot${i<S.obStep?' done':''}"></div>`).join('');
+}
+function setMode(m,el){
+  S.obMode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>{b.classList.remove('active');});
+  if(el){el.classList.add('active');}
+  // update labels
+  const isCut=m==='cut';
+  const twLbl=document.getElementById('obTwLbl');
+  if(twLbl)twLbl.textContent=(isCut?'Target Weight ('+S.unit+') — lower':'Target Weight ('+S.unit+') — higher');
+  const dateLbl=document.getElementById('obDateLbl');
+  if(dateLbl)dateLbl.textContent=isCut?'Competition / Goal Date':'Target Date';
+}
+function obBack(){
+  if(S.obStep<=1)return;
+  document.getElementById('ob'+S.obStep).classList.remove('active');
+  S.obStep--;
+  renderObProg();
+  document.getElementById('ob'+S.obStep).classList.add('active');
+}
+function obNext(){
+  if(S.obStep===2){S.name=document.getElementById('obName').value||'Athlete';S.sport=document.getElementById('obSport').value;S.mode=S.obMode;}
+  if(S.obStep===3){S.age=+document.getElementById('obAge').value||25;S.gender=document.getElementById('obGender').value;S.height=+document.getElementById('obHeight').value||175;S.health=document.getElementById('obHealth').value;}
+  if(S.obStep===4){
+    const cw=+document.getElementById('obCw').value;
+    const tw=+document.getElementById('obTw').value;
+    const dv=document.getElementById('obDate').value;
+    if(!cw||!tw||!dv){showToast('Fill all fields');return;}
+    if(S.mode==='cut'&&tw>=cw){showToast('Target must be less than current');return;}
+    if(S.mode==='gain'&&tw<=cw){showToast('Target must be more than current');return;}
+    const today=new Date();today.setHours(0,0,0,0);
+    S.days=Math.round((new Date(dv)-today)/86400000);
+    if(S.days<=0){showToast('Select a future date');return;}
+    S.cw=cw;S.tw=tw;S.dc=Math.abs(cw-tw)/S.days;
+  }
+  document.getElementById('ob'+S.obStep).classList.remove('active');
+  S.obStep++;renderObProg();
+  document.getElementById('ob'+S.obStep).classList.add('active');
+}
+function obFinish(){
+  S.sessions=document.getElementById('obSess').value;
+  S.restType=document.getElementById('obRest').value;
+  S.userType='combat';
+  document.getElementById('obModal').style.display='none';
+  initApp();
+}
+
+// ── LEGAL ──────────────────────────────────────────────
+const LEGAL={
+  terms:'FighterShred Pro – Terms of Service\n\nBy using this app you agree: (1) You will consult a medical professional before making dietary or training changes. (2) The app provides general guidance only. (3) You are solely responsible for your health decisions. (4) We may update these terms at any time. (5) Pro subscriptions are billed monthly via Stripe and can be cancelled at any time. (6) This app is owned and operated by VR Media Global LLC.',
+  privacy:'Privacy Policy\n\nWe collect only data you enter (weight, goals, preferences). Data is stored locally on your device. We do not sell your data. Payment processing is handled by Stripe — we never see card details. You can delete all data via Settings at any time. VR Media Global LLC.',
+  disclaimer:'Medical Disclaimer\n\nFighterShred Pro provides general weight management and nutrition information for educational purposes only. It is not a substitute for professional medical advice. Always consult a qualified physician or sports medicine professional before starting any weight-cutting, bulking, or dietary program. VR Media Global LLC assumes no liability for health outcomes.'
+};
+function showLegal(t){
+  document.getElementById('legalTitle').textContent=t.charAt(0).toUpperCase()+t.slice(1);
+  document.getElementById('legalBody').style.whiteSpace='pre-wrap';
+  document.getElementById('legalBody').textContent=LEGAL[t]||'';
+  document.getElementById('legalModal').classList.remove('hidden');
+}
+
+// ── INIT ───────────────────────────────────────────────
+function initApp(){
+  renderChecklist();renderMeals();renderWater();renderStreak();
+  updateHome();updateProfileSub();renderLogEntries();
+  document.getElementById('logDt').valueAsDate=new Date();
+  // Sync goal screen
+  document.getElementById('gmode-'+S.mode).classList.add('active');
+  if(S.mode==='gain'){document.getElementById('gmode-cut').classList.remove('active');}
+  const mt=document.getElementById('modeTag');
+  mt.textContent=S.mode==='cut'?'CUT':'GAIN';
+  mt.style.background=S.mode==='cut'?'rgba(230,57,70,.2)':'rgba(46,204,113,.2)';
+  mt.style.color=S.mode==='cut'?'var(--acc)':'var(--green)';
+}
+
+// ── SCREENS ────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const nb=document.getElementById('nav-'+id);if(nb)nb.classList.add('active');
+  if(id==='home')updateHome();
+  if(id==='log'){renderLogChart();document.getElementById('logDt').valueAsDate=new Date();}
+}
+
+// ── HOME ───────────────────────────────────────────────
+function updateHome(){
+  if(!S.cw){
+    document.getElementById('homeNoGoal').classList.remove('hidden');
+    document.getElementById('homeMain').classList.add('hidden');
+    return;
+  }
+  document.getElementById('homeNoGoal').classList.add('hidden');
+  document.getElementById('homeMain').classList.remove('hidden');
+  const isCut=S.mode==='cut';
+  document.getElementById('homeTitle').textContent=isCut?'Cutting Status 📊':'Bulking Status 💪';
+  document.getElementById('hDcLbl').textContent=isCut?'Daily Cut':'Daily Gain';
+  document.getElementById('hDc').style.color=isCut?'var(--acc)':'var(--green)';
+  document.getElementById('progressLbl').textContent=isCut?'Weight Progress (cutting)':'Weight Progress (gaining)';
+  const pct=Math.min(Math.round(S.dc*5/S.days*100+5),95);
+  document.getElementById('ringPct').textContent=pct+'%';
+  document.getElementById('ringCircle').style.strokeDashoffset=377-(377*pct/100);
+  document.getElementById('hCw').textContent=fw(S.cw);
+  document.getElementById('hTw').textContent=fw(S.tw);
+  document.getElementById('hDc').textContent=fw(S.dc)+'/day';
+  document.getElementById('hDays').textContent=S.days+'d';
+  document.getElementById('hPs').textContent=fw(S.cw);
+  document.getElementById('hPe').textContent=fw(S.tw);
+  document.getElementById('hPf').style.width=pct+'%';
+  const tdee=calcTDEE();
+  document.getElementById('tdeeVal').textContent=tdee;
+  const actLabels={'0':'Sedentary','1':'Light','3':'Moderate','5':'High','7':'Elite'};
+  document.getElementById('tdeeBreak').innerHTML=`Activity: ${actLabels[S.sessions]||'Moderate'}<br>${isCut?'500 kcal deficit':'500 kcal surplus'}`;
+}
+function calcTDEE(){
+  const w=S.cw||80,h=S.height||175,a=S.age||25;
+  const bmr=S.gender==='female'?447.6+9.25*w+3.1*h-4.33*a:88.4+13.4*w+4.8*h-5.68*a;
+  const m={'0':1.2,'1':1.375,'3':1.55,'5':1.725,'7':1.9}[S.sessions]||1.55;
+  const base=Math.round(bmr*m);
+  return S.mode==='cut'?Math.max(base-500,1200):base+500;
+}
+function fw(v){
+  if(v===null||v===undefined)return '--';
+  return S.unit==='lb'?(v*2.20462).toFixed(1)+'lb':v.toFixed(1)+'kg';
+}
+
+// ── GOAL ───────────────────────────────────────────────
+function setGoalMode(m){
+  S.mode=m;
+  ['cut','gain'].forEach(x=>{
+    const el=document.getElementById('gmode-'+x);
+    el.classList.remove('active');
+  });
+  document.getElementById('gmode-'+m).classList.add('active');
+  const isCut=m==='cut';
+  document.getElementById('gTwLbl').textContent=isCut?'Target Weight — lower ('+S.unit+')':'Target Weight — higher ('+S.unit+')';
+  document.getElementById('gDateLbl').textContent=isCut?'Competition / Weigh-In Date':'Goal Date';
+  const mt=document.getElementById('modeTag');
+  mt.textContent=isCut?'CUT':'GAIN';
+  mt.style.background=isCut?'rgba(230,57,70,.2)':'rgba(46,204,113,.2)';
+  mt.style.color=isCut?'var(--acc)':'var(--green)';
+}
+function setGoalType(t){
+  S.userType=t;
+  ['combat','fitness','general'].forEach(x=>document.getElementById('gt-'+x).classList.remove('active'));
+  document.getElementById('gt-'+t).classList.add('active');
+}
+function calcGoal(){
+  const cw=+document.getElementById('gCw').value;
+  const tw=+document.getElementById('gTw').value;
+  const h=+document.getElementById('gH').value;
+  const age=+document.getElementById('gAge').value;
+  const gen=document.getElementById('gGen').value;
+  const dv=document.getElementById('gDate').value;
+  if(!cw||!tw||!dv){showToast('Fill all fields');return;}
+  if(S.mode==='cut'&&tw>=cw){showToast('Target must be lower than current');return;}
+  if(S.mode==='gain'&&tw<=cw){showToast('Target must be higher than current');return;}
+  const today=new Date();today.setHours(0,0,0,0);
+  const days=Math.round((new Date(dv)-today)/86400000);
+  if(days<=0){showToast('Select a future date');return;}
+  S.cw=cw;S.tw=tw;S.height=h||S.height;S.age=age||S.age;S.gender=gen;S.days=days;
+  S.dc=Math.abs(cw-tw)/days;S.sessions=document.getElementById('gSess').value;
+  S.restType=document.getElementById('gRest').value;
+  document.getElementById('goalResult').classList.remove('hidden');
+  const isCut=S.mode==='cut';
+  document.getElementById('grLbl').textContent=isCut?'Daily Weight Loss Target':'Daily Weight Gain Target';
+  document.getElementById('grVal').textContent=fw(S.dc)+'/day';
+  document.getElementById('grDesc').textContent=`${isCut?'Cut':'Gain'} ${fw(Math.abs(cw-tw))} over ${days} days · ${fw(cw)} → ${fw(tw)}`;
+  updateHome();updateProfileSub();renderMeals();showToast('Plan calculated ✅');
+}
+
+// ── DIET ───────────────────────────────────────────────
+const MACROS_CUT={Breakfast:{p:25,c:30,f:10},Lunch:{p:40,c:25,f:12},Dinner:{p:45,c:30,f:10},Snack:{p:15,c:10,f:5}};
+const MACROS_GAIN={Breakfast:{p:35,c:60,f:18},Lunch:{p:50,c:70,f:18},Dinner:{p:55,c:65,f:15},Snack:{p:25,c:40,f:10}};
+
+// Each meal has food sources per macro
+const MEALS=[
+  // CUT MEALS
+  {type:'Breakfast',mode:'cut',name:'Boiled Eggs + Banana',sources:{p:'2–3 eggs (12–18g), 50g cottage cheese',c:'1 banana, 30g oats',f:'egg yolk, small drizzle olive oil'},tags:['eggs','banana','dairy'],ex:['eggs','vegan','meat']},
+  {type:'Breakfast',mode:'cut',name:'Oatmeal + Berries',sources:{p:'30g whey protein or Greek yogurt',c:'80g rolled oats, mixed berries',f:'1 tsp chia seeds'},tags:['oats','gluten','dairy'],ex:['gluten','oats']},
+  {type:'Breakfast',mode:'cut',name:'Avocado Rice Cakes',sources:{p:'2 egg whites, 20g smoked salmon',c:'2 rice cakes, ½ avocado',f:'avocado, olive oil'},tags:['eggs','seafood'],ex:['seafood','eggs','vegan']},
+  {type:'Lunch',mode:'cut',name:'Grilled Chicken Salad',sources:{p:'150g chicken breast, 2 tbsp Greek yogurt',c:'mixed greens, cherry tomatoes, cucumber',f:'1 tbsp olive oil, 10 olives'},tags:['chicken','dairy'],ex:['vegan','meat','chicken']},
+  {type:'Lunch',mode:'cut',name:'Lentil & Veggie Bowl',sources:{p:'150g lentils, 30g pumpkin seeds',c:'200g lentils, ½ sweet potato',f:'1 tbsp olive oil, seeds'},tags:['vegan','rice'],ex:['rawfood']},
+  {type:'Lunch',mode:'cut',name:'Tuna Lettuce Wraps',sources:{p:'130g canned tuna, 1 boiled egg',c:'lettuce leaves, 1 slice rye bread',f:'1 tbsp mayo (light), avocado'},tags:['tuna','fish','seafood','eggs','gluten'],ex:['seafood','fish','tuna','vegan','gluten']},
+  {type:'Dinner',mode:'cut',name:'Salmon + Broccoli',sources:{p:'180g salmon fillet, 20g pea protein',c:'100g brown rice, steamed broccoli',f:'salmon omega-3s, 1 tsp coconut oil'},tags:['fish','seafood','broccoli','rice'],ex:['seafood','fish','vegan','broccoli']},
+  {type:'Dinner',mode:'cut',name:'Chicken Breast + Sweet Potato',sources:{p:'200g chicken breast, 1 egg white',c:'150g sweet potato, green beans',f:'1 tsp olive oil, 5 almonds'},tags:['chicken','sweetpotato','eggs'],ex:['vegan','meat','chicken','sweetpotato']},
+  {type:'Dinner',mode:'cut',name:'Tofu Stir-Fry',sources:{p:'200g firm tofu, 2 tbsp edamame',c:'150g brown rice, bok choy, bell pepper',f:'1 tsp sesame oil, 10 cashews'},tags:['tofu','vegan','rice','soy','sesame','nuts'],ex:['tofu','soy','nuts','sesame']},
+  {type:'Snack',mode:'cut',name:'Protein Shake + Apple',sources:{p:'1 scoop whey (25g protein)',c:'1 medium apple',f:'minimal — low fat shake'},tags:['dairy'],ex:['dairy','vegan']},
+  {type:'Snack',mode:'cut',name:'Rice Cake + Almond Butter',sources:{p:'2 tbsp almond butter (7g)',c:'2 rice cakes',f:'almond butter (healthy fats)'},tags:['nuts'],ex:['nuts']},
+  {type:'Snack',mode:'cut',name:'Greek Yogurt + Berries',sources:{p:'150g Greek yogurt (15g protein)',c:'mixed berries, 1 tsp honey',f:'yogurt fat (low)'},tags:['dairy'],ex:['dairy','vegan']},
+  // GAIN MEALS
+  {type:'Breakfast',mode:'gain',name:'Power Oats + Eggs',sources:{p:'3 whole eggs + 2 whites (28g), 40g whey',c:'100g oats, 1 banana, 1 tbsp honey',f:'whole eggs, 1 tbsp peanut butter'},tags:['eggs','oats','gluten','dairy','nuts'],ex:['eggs','gluten','oats','nuts','vegan']},
+  {type:'Breakfast',mode:'gain',name:'Bulking Smoothie Bowl',sources:{p:'2 scoops whey (50g), 200g Greek yogurt',c:'100g oats, 2 bananas, berries, honey',f:'30g peanut butter, full-fat yogurt'},tags:['dairy','oats','gluten','nuts','banana'],ex:['dairy','gluten','oats','nuts','vegan']},
+  {type:'Breakfast',mode:'gain',name:'Egg & Rice Power Bowl',sources:{p:'4 whole eggs (28g), 100g tofu',c:'200g cooked white rice, 1 banana',f:'2 tsp coconut oil, avocado'},tags:['eggs','rice','tofu','soy'],ex:['eggs','tofu','soy','vegan']},
+  {type:'Lunch',mode:'gain',name:'Chicken Rice Bulk Bowl',sources:{p:'250g chicken breast (55g protein)',c:'250g cooked white rice, corn, peas',f:'2 tbsp olive oil, 20g cheese'},tags:['chicken','rice','dairy'],ex:['vegan','meat','chicken']},
+  {type:'Lunch',mode:'gain',name:'Beef & Pasta Plate',sources:{p:'200g lean beef mince (46g protein)',c:'150g pasta (dry), tomato sauce',f:'beef fat, 1 tbsp olive oil, 30g cheese'},tags:['beef','meat','gluten','dairy'],ex:['beef','gluten','vegan','pork','kosher']},
+  {type:'Lunch',mode:'gain',name:'Salmon Power Bowl',sources:{p:'200g salmon (44g), 2 boiled eggs',c:'200g rice, edamame, cucumber',f:'salmon fats, 1 tsp sesame oil, avocado'},tags:['fish','seafood','eggs','rice','soy','sesame'],ex:['seafood','fish','eggs','soy','sesame','vegan']},
+  {type:'Dinner',mode:'gain',name:'Steak + Potato + Veg',sources:{p:'250g lean beef steak (55g protein)',c:'250g baked potato, mixed veg',f:'steak fat, 1 tbsp butter, olive oil'},tags:['beef','meat','dairy'],ex:['beef','vegan','meat','kosher']},
+  {type:'Dinner',mode:'gain',name:'Chicken Pasta Bake',sources:{p:'250g chicken breast, 50g mozzarella',c:'200g pasta, tomato sauce, corn',f:'cheese, 2 tbsp olive oil'},tags:['chicken','gluten','dairy'],ex:['vegan','meat','chicken','gluten']},
+  {type:'Dinner',mode:'gain',name:'Vegan Gain Bowl',sources:{p:'200g tempeh, 100g chickpeas (40g total)',c:'200g rice, sweet potato, banana',f:'2 tbsp tahini, 30g mixed nuts'},tags:['vegan','rice','sweetpotato','nuts','sesame','soy'],ex:['nuts','sesame','soy']},
+  {type:'Snack',mode:'gain',name:'Mass Gainer Shake',sources:{p:'2 scoops whey (50g protein)',c:'2 bananas, 100g oats, 300ml whole milk',f:'30g peanut butter, whole milk fat'},tags:['dairy','oats','gluten','nuts','banana'],ex:['dairy','gluten','oats','nuts','vegan']},
+  {type:'Snack',mode:'gain',name:'Peanut Butter Rice Cakes',sources:{p:'3 tbsp peanut butter (12g)',c:'4 rice cakes, 1 apple, 1 tsp honey',f:'peanut butter (healthy fats)'},tags:['nuts'],ex:['nuts']},
+];
+
+function setPlanVersion(v){
+  if(v>=3&&!S.isPro){showScreen('pro');showToast('🔒 Upgrade to Pro for more plans');return;}
+  S.planVersion=v;
+  [1,2,3,4].forEach(i=>{
+    const el=document.getElementById('pv'+i);
+    el.classList.toggle('active',i===v);
+  });
+  renderMeals();
+}
+
+function togglePref(el,cat,val){
+  el.classList.toggle('active');
+  const arr=S.prefs[cat];
+  if(arr.includes(val))S.prefs[cat]=arr.filter(x=>x!==val);
+  else S.prefs[cat].push(val);
+  updateExcl();renderMeals();
+}
+function addCustomPref(cat){
+  const iid=cat==='allergy'?'allergyIn':'dislikeIn';
+  const cid=cat==='allergy'?'customAllergyChips':'customDislikeChips';
+  const inp=document.getElementById(iid);
+  const val=inp.value.trim().toLowerCase();
+  if(!val)return;
+  const key='custom'+cat.charAt(0).toUpperCase()+cat.slice(1);
+  if(S.prefs[key].includes(val)){inp.value='';return;}
+  S.prefs[key].push(val);inp.value='';
+  const chip=document.createElement('div');
+  chip.className='chip '+(cat==='allergy'?'allergy':'dislike')+' active';
+  chip.innerHTML=(cat==='allergy'?'⚠️ ':'😤 ')+val+' <span style="opacity:.5;margin-left:3px">✕</span>';
+  chip.onclick=()=>{S.prefs[key]=S.prefs[key].filter(x=>x!==val);chip.remove();updateExcl();renderMeals();};
+  document.getElementById(cid).appendChild(chip);
+  updateExcl();renderMeals();
+}
+function getAllExcl(){
+  return [...S.prefs.allergy,...S.prefs.customAllergy,...S.prefs.dislike,...S.prefs.customDislike,...S.prefs.lifestyle].map(x=>x.toLowerCase());
+}
+function updateExcl(){
+  const all=[
+    ...S.prefs.allergy.map(x=>`<span style="color:var(--acc)">⚠️ ${x}</span>`),
+    ...S.prefs.customAllergy.map(x=>`<span style="color:var(--acc)">⚠️ ${x}</span>`),
+    ...S.prefs.dislike.map(x=>`<span style="color:var(--acc2)">😤 ${x}</span>`),
+    ...S.prefs.customDislike.map(x=>`<span style="color:var(--acc2)">😤 ${x}</span>`),
+    ...S.prefs.lifestyle.map(x=>`<span style="color:var(--blue)">🙏 ${x}</span>`),
+  ];
+  const card=document.getElementById('exclCard');
+  card.classList.toggle('hidden',all.length===0);
+  document.getElementById('exclList').innerHTML=all.join(' · ');
+}
+function renderMeals(){
+  const c=document.getElementById('mealContainer');
+  const excl=getAllExcl();
+  const mc=S.mode==='cut'?MACROS_CUT:MACROS_GAIN;
+  const seed=S.planVersion;
+  let html='';
+  ['Breakfast','Lunch','Dinner','Snack'].forEach(t=>{
+    const pool=MEALS.filter(m=>m.type===t&&m.mode===S.mode&&!m.ex.some(e=>excl.includes(e))&&!m.tags.some(tg=>excl.includes(tg)));
+    // fallback: ignore dislikes but keep allergies + lifestyle
+    const allergyLifestyle=[...S.prefs.allergy,...S.prefs.customAllergy,...S.prefs.lifestyle].map(x=>x.toLowerCase());
+    const fallback=MEALS.filter(m=>m.type===t&&m.mode===S.mode&&!m.ex.some(e=>allergyLifestyle.includes(e))&&!m.tags.some(tg=>allergyLifestyle.includes(tg)));
+    // last resort: any meal of that type and mode
+    const lastResort=MEALS.filter(m=>m.type===t&&m.mode===S.mode);
+    const chosen=pool.length?pool:fallback.length?fallback:lastResort;
+    if(!chosen.length){
+      html+=`<div class="meal-card${S.mode==='gain'?' gain':''}"><div class="meal-type">${t}</div><div class="meal-name" style="color:var(--txt3)">No meal available — check your restrictions</div></div>`;return;
+    }
+    const m=chosen[(seed-1)%chosen.length]||chosen[0];
+    const mk=mc[t];
+    html+=`<div class="meal-card${S.mode==='gain'?' gain':''}">
+      <div class="meal-type">${t}</div>
+      <div class="meal-name">${m.name}</div>
+      <div class="meal-sources">
+        <strong>🥩 Protein (${mk.p}g):</strong> ${m.sources.p}<br>
+        <strong>🍚 Carbs (${mk.c}g):</strong> ${m.sources.c}<br>
+        <strong>🥑 Fat (${mk.f}g):</strong> ${m.sources.f}
+      </div>
+      <div class="macro-row">
+        <div class="macro-pill"><div class="mv">${mk.p}g</div><div class="ml">Protein</div></div>
+        <div class="macro-pill"><div class="mv">${mk.c}g</div><div class="ml">Carbs</div></div>
+        <div class="macro-pill"><div class="mv">${mk.f}g</div><div class="ml">Fat</div></div>
+        <div class="macro-pill"><div class="mv">${mk.p*4+mk.c*4+mk.f*9}</div><div class="ml">kcal</div></div>
+      </div>
+    </div>`;
+  });
+  c.innerHTML=html;
+}
+
+// ── WATER ──────────────────────────────────────────────
+function renderWater(){
+  const c=document.getElementById('waterCups');
+  c.innerHTML=Array.from({length:S.waterTarget},(_,i)=>
+    `<div class="water-cup${i<S.waterCups?' filled':''}" onclick="setWater(${i+1})">💧</div>`).join('');
+  document.getElementById('wCount').textContent=S.waterCups;
+  document.getElementById('wTarget').textContent=S.waterTarget;
+  document.getElementById('wLiters').textContent=(S.waterCups*.25).toFixed(1);
+  document.getElementById('wFill').style.width=Math.round(S.waterCups/S.waterTarget*100)+'%';
+}
+function setWater(n){S.waterCups=n===S.waterCups?n-1:n;renderWater();}
+
+// ── STREAK ─────────────────────────────────────────────
+function renderStreak(){
+  const days=['M','T','W','T','F','S','S'];
+  document.getElementById('streakBar').innerHTML=days.map((d,i)=>
+    `<div class="streak-dot${S.streak[i]?' done':''}">${d}</div>`).join('');
+  document.getElementById('streakCount').textContent=S.streak.filter(Boolean).length;
+}
+
+// ── CHECKLIST ──────────────────────────────────────────
+const CHECKS_CUT=[
+  {id:'c1',label:'Morning Weight Check',sub:'Before eating or drinking'},
+  {id:'c2',label:'Hit Water Target',sub:'Reach your planned daily intake'},
+  {id:'c3',label:'Follow Meal Plan',sub:'Stick to today\'s diet'},
+  {id:'c4',label:'Training Session',sub:'Complete planned workout'},
+  {id:'c5',label:'Active Recovery',sub:'Walk, yoga, or mobility work'},
+  {id:'c6',label:'Avoid Sodium & Processed Food',sub:'Check all labels'},
+  {id:'c7',label:'Evening Weigh-In',sub:'Track progress before bed'},
+  {id:'c8',label:'7–9 Hours Sleep',sub:'Wind down early'},
+];
+const CHECKS_GAIN=[
+  {id:'g1',label:'Morning Weight Check',sub:'Before eating or drinking'},
+  {id:'g2',label:'Hit Calorie Target',sub:'Ensure you\'re in surplus'},
+  {id:'g3',label:'Eat All Meals',sub:'Don\'t skip — consistency is key'},
+  {id:'g4',label:'Strength Training',sub:'Progressive overload today'},
+  {id:'g5',label:'Post-Workout Nutrition',sub:'Protein + carbs within 30 min'},
+  {id:'g6',label:'Hit Protein Target',sub:'1.8–2.2g per kg bodyweight'},
+  {id:'g7',label:'Hydration',sub:'2.5–3.5L water today'},
+  {id:'g8',label:'8+ Hours Sleep',sub:'Growth hormone peaks during sleep'},
+];
+function renderChecklist(){
+  const items=S.mode==='gain'?CHECKS_GAIN:CHECKS_CUT;
+  document.getElementById('checkDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+  document.getElementById('checkAll').textContent=items.length;
+  const done=Object.values(S.checks).filter(Boolean).length;
+  document.getElementById('checkDone').textContent=done;
+  document.getElementById('checkFill').style.width=Math.round(done/items.length*100)+'%';
+  document.getElementById('checklistContainer').innerHTML=items.map(item=>{
+    const d=S.checks[item.id];
+    return `<div class="check-item${d?' done':''}" onclick="toggleCheck('${item.id}','${items.length}')">
+      <div class="check-box">${d?'✓':''}</div>
+      <div><div class="check-text">${item.label}</div><div class="check-sub">${item.sub}</div></div>
+    </div>`;
+  }).join('');
+}
+function toggleCheck(id,total){
+  S.checks[id]=!S.checks[id];
+  const done=Object.values(S.checks).filter(Boolean).length;
+  if(done===+total)showToast('🔥 All done! Great work today!');
+  renderChecklist();
+  const today=new Date().getDay();
+  S.streak[(today+6)%7]=done>=4;
+  renderStreak();
+}
+function resetChecklist(){S.checks={};renderChecklist();}
+
+// ── WEIGHT LOG ─────────────────────────────────────────
+function logQuick(){
+  const v=+document.getElementById('quickLog').value;
+  if(!v){showToast('Enter a weight');return;}
+  addLogData(v,new Date().toISOString().split('T')[0]);
+  document.getElementById('quickLog').value='';
+  showToast('Weight logged ✅');
+}
+function addLog(){
+  const v=+document.getElementById('logWt').value;
+  const d=document.getElementById('logDt').value;
+  if(!v||!d){showToast('Fill weight and date');return;}
+  addLogData(v,d);document.getElementById('logWt').value='';
+}
+function addLogData(v,d){
+  S.weightLog=S.weightLog.filter(e=>e.date!==d);
+  S.weightLog.push({date:d,weight:v});
+  S.weightLog.sort((a,b)=>a.date.localeCompare(b.date));
+  if(S.cw)S.cw=v;
+  renderLogEntries();renderLogChart();updateHome();
+}
+function renderLogEntries(){
+  const c=document.getElementById('logEntries');
+  if(!S.weightLog.length){c.innerHTML='<div style="color:var(--txt3);font-size:.8rem;text-align:center;padding:10px">No entries yet.</div>';return;}
+  const sorted=[...S.weightLog].reverse();
+  c.innerHTML=sorted.map((e,i)=>{
+    const prev=sorted[i+1];
+    const diff=prev?+(e.weight-prev.weight).toFixed(2):0;
+    const isCut=S.mode==='cut';
+    const good=(isCut&&diff<0)||(!isCut&&diff>0);
+    const diffHtml=prev?`<span class="le-diff ${good?'diff-down':'diff-up'}">${diff<0?'▼':'▲'} ${Math.abs(diff).toFixed(1)}</span>`:'';
+    return `<div class="log-entry"><div><div class="le-val">${fw(e.weight)}</div><div class="le-date">${e.date}</div></div>${diffHtml}</div>`;
+  }).join('');
+}
+function renderLogChart(){
+  const canvas=document.getElementById('wtChart');
+  if(!canvas||!S.weightLog.length)return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.offsetWidth||520;canvas.height=150;
+  const w=canvas.width,h=canvas.height;
+  const data=S.weightLog.slice(-14);
+  const vals=data.map(e=>e.weight);
+  const min=Math.min(...vals,S.tw||vals[0])-1,max=Math.max(...vals,S.tw||vals[0])+1;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#2a2a2a';ctx.lineWidth=1;
+  for(let i=0;i<=3;i++){const y=16+(h-30)*i/3;ctx.beginPath();ctx.moveTo(28,y);ctx.lineTo(w-8,y);ctx.stroke();}
+  if(S.tw){
+    const ty=16+(h-30)*(1-(S.tw-min)/(max-min));
+    ctx.strokeStyle=S.mode==='cut'?'rgba(255,107,53,.5)':'rgba(46,204,113,.5)';
+    ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(28,ty);ctx.lineTo(w-8,ty);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=S.mode==='cut'?'rgba(255,107,53,.8)':'rgba(46,204,113,.8)';ctx.font='10px sans-serif';ctx.fillText('Target',30,ty-3);
+  }
+  const lc=S.mode==='cut'?'#e63946':'#2ecc71';
+  ctx.strokeStyle=lc;ctx.lineWidth=2.5;ctx.beginPath();
+  data.forEach((e,i)=>{const x=28+(w-36)*i/(data.length-1||1);const y=16+(h-30)*(1-(e.weight-min)/(max-min));i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();
+  data.forEach((e,i)=>{const x=28+(w-36)*i/(data.length-1||1);const y=16+(h-30)*(1-(e.weight-min)/(max-min));ctx.fillStyle=lc;ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();});
+  ctx.fillStyle='#555';ctx.font='9px sans-serif';ctx.textAlign='right';
+  ctx.fillText(max.toFixed(1),26,20);ctx.fillText(min.toFixed(1),26,h-10);
+}
+
+// ── RECOVERY ───────────────────────────────────────────
+function setRecTab(t){
+  document.getElementById('tabSD').classList.toggle('active',t==='same');
+  document.getElementById('tabND').classList.toggle('active',t==='next');
+  document.getElementById('recSD').classList.toggle('hidden',t!=='same');
+  document.getElementById('recND').classList.toggle('hidden',t!=='next');
+}
+
+// ── PRO ────────────────────────────────────────────────
+function activatePro(e){
+  if(e)e.preventDefault();
+  const link='https://buy.stripe.com/YOUR_STRIPE_PAYMENT_LINK';
+  if(link.includes('YOUR_STRIPE')){
+    alert('Demo mode: Stripe link not yet connected.\n\nTo connect: Replace "YOUR_STRIPE_PAYMENT_LINK" in the code with your actual Stripe Payment Link.\n\nActivating Pro for demo...');
+    setPro();
+  } else {
+    window.open(link,'_blank');
+    setTimeout(()=>{if(confirm('Did your payment complete? Activate Pro now?'))setPro();},2000);
+  }
+}
+function setPro(){
+  S.isPro=true;
+  document.getElementById('proBadge').textContent='PRO';
+  document.getElementById('proBadge').classList.add('on');
+  document.getElementById('acctSub').textContent='Pro plan — Active ✅';
+  document.getElementById('acctBtn').textContent='Active ⭐';
+  ['adSlot1','adSlot2'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('dietTeaser').style.display='none';
+  document.getElementById('waterLock').style.display='none';
+  document.getElementById('scanFree').style.display='none';
+  document.getElementById('scanPro').classList.remove('hidden');
+  document.getElementById('exportFree').style.display='none';
+  document.getElementById('exportPro').classList.remove('hidden');
+  [3,4].forEach(i=>{
+    const el=document.getElementById('pv'+i);
+    if(el){el.classList.remove('locked');el.textContent=i===3?'Plan C':'Custom';}
+  });
+  showToast('🎉 Pro activated! Welcome to the team.');
+  showScreen('home');
+}
+
+// ── EXPORT (stub) ──────────────────────────────────────
+function exportPlan(){
+  showToast('📤 Export feature — connect a PDF library in production');
+  alert('In production, this exports your full plan to PDF or Excel.\n\nRequires: jsPDF or SheetJS library integration by your developer.');
+}
+
+// ── SCANNER ────────────────────────────────────────────
+function startScan(){
+  navigator.mediaDevices?.getUserMedia({video:{facingMode:'environment'}})
+    .then(s=>{document.getElementById('scanVid').srcObject=s;})
+    .catch(()=>{
+      document.getElementById('scanResult').innerHTML=`<div class="alert alert-info" style="font-size:.75rem">Camera not available. In production: real barcode scan → Open Food Facts API (3M+ products).</div>`;
+    });
+  setTimeout(()=>{
+    document.getElementById('scanResult').innerHTML=`<div class="alert alert-green" style="font-size:.75rem"><strong>📦 Demo: Protein Bar 60g scanned</strong><br>Calories: 230kcal · Protein: 20g · Carbs: 22g · Fat: 7g<br><span style="color:var(--txt3);font-size:.68rem">Source: Open Food Facts</span></div>`;
+  },3000);
+}
+function stopScan(){
+  const v=document.getElementById('scanVid');
+  if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());
+}
+
+// ── SETTINGS ───────────────────────────────────────────
+function setUnit(u){
+  S.unit=u;
+  document.getElementById('uKg').classList.toggle('active',u==='kg');
+  document.getElementById('uLb').classList.toggle('active',u==='lb');
+  document.getElementById('unitDisp').textContent=u.toUpperCase();
+  updateHome();
+}
+function setTheme(t){
+  S.theme=t;
+  document.getElementById('thDk').classList.toggle('active',t==='dark');
+  document.getElementById('thLt').classList.toggle('active',t==='light');
+  const d=t==='dark';
+  const set=(k,v)=>document.documentElement.style.setProperty(k,v);
+  if(d){set('--bg','#0a0a0a');set('--bg2','#111');set('--bg3','#1a1a1a');set('--bg4','#222');set('--txt','#f0f0f0');set('--txt2','#aaa');set('--txt3','#555');set('--border','#2a2a2a');}
+  else{set('--bg','#f4f4f4');set('--bg2','#fff');set('--bg3','#f0f0f0');set('--bg4','#e8e8e8');set('--txt','#111');set('--txt2','#444');set('--txt3','#888');set('--border','#ddd');}
+}
+function setLang(l){
+  S.lang=l;
+  if(l!=='EN')showToast('Full '+l+' localization coming in v2.1');
+}
+function updateProfileSub(){
+  if(S.name)document.getElementById('profileSub').textContent=S.name+(S.sport?' · '+S.sport:'')+(S.mode?' · '+S.mode.toUpperCase():'');
+}
+function resetAll(){
+  if(confirm('Delete all your data? Cannot be undone.')){
+    Object.assign(S,{cw:null,tw:null,days:null,dc:null,checks:{},waterCups:0,weightLog:[],streak:[false,false,false,false,false,false,false],prefs:{allergy:[],dislike:[],lifestyle:[],customAllergy:[],customDislike:[]}});
+    showToast('Data deleted');updateHome();renderChecklist();renderMeals();renderLogEntries();
+  }
+}
+
+// ── TOAST ──────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ── START ──────────────────────────────────────────────
+renderObProg();
+</script>
+</body>
+</html>
